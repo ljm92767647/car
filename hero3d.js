@@ -11,6 +11,7 @@ const IDLE_SPEED = 0.16;            /* rad/s, 기본 자동 회전 */
 const MAX_SPEED = 3.4;
 const PITCH_MIN = -0.18, PITCH_MAX = 0.62;
 
+const framing = window.CarHeroFraming;
 const entry = document.querySelector('#collection-entry');
 const img = entry && entry.querySelector('.entry-hero');
 if (entry && img) start();
@@ -19,7 +20,7 @@ function start() {
   const host = document.createElement('div');
   host.className = 'entry-hero3d';
   host.setAttribute('aria-hidden', 'true');
-  entry.insertBefore(host, img);
+  img.parentElement.insertBefore(host, img);
 
   let renderer;
   try {
@@ -79,6 +80,7 @@ function start() {
     const box = new THREE.Box3().setFromObject(car);
     const size = box.getSize(new THREE.Vector3());
     modelSize = size;
+    framing.setModelSize(size);
     const center = box.getCenter(new THREE.Vector3());
     car.position.sub(center);
     car.position.y += size.y / 2;
@@ -89,17 +91,19 @@ function start() {
     shadow.position.y = 0.003;
     camera.position.set(0, size.y * 0.82, radius);
     camera.lookAt(0, size.y * 0.5, 0);
-    pivot.rotation.y = -0.82;
+    pivot.rotation.y = framing.INITIAL_YAW;
+    tilt.rotation.x = framing.INITIAL_PITCH;
     const credit = document.createElement('a');
     credit.className = 'entry-credit';
     credit.href = 'https://sketchfab.com/3d-models/free-porsche-911-carrera-4s-d01b254483794de3819786d93e0e1ebf';
     credit.target = '_blank'; credit.rel = 'noopener';
     credit.textContent = '3D "(FREE) Porsche 911 Carrera 4S" by Karol Miklas · CC BY-SA 4.0';
     entry.append(credit);
-    host.dataset.ready = '1';
-    img.style.visibility = 'hidden';
     ready = true;
     resize();
+    renderer.render(scene, camera);
+    host.dataset.ready = '1';
+    img.style.visibility = 'hidden';
   }, undefined, () => { host.remove(); });
 
   /* ---- 조작 ---- */
@@ -128,18 +132,19 @@ function start() {
   el.addEventListener('pointercancel', release);
   el.addEventListener('pointerleave', release);
 
+  function frameCamera() {
+    if (!modelSize) return;
+    const frame = framing.fit(camera.aspect, 1, tilt.rotation.x);
+    camera.position.fromArray(frame.position);
+    camera.lookAt(...frame.target);
+    camera.updateProjectionMatrix();
+  }
   function resize() {
     const r = host.getBoundingClientRect();
     if (!r.width || !r.height) return;
     renderer.setSize(r.width, r.height, false);
     camera.aspect = r.width / r.height;
-    if (modelSize) {
-      // Preserve the desktop framing; reserve side clearance on narrow hero canvases.
-      const sideClearance = Math.max(1, 2.1 / camera.aspect);
-      camera.position.set(0, modelSize.y * 0.82, radius * sideClearance);
-      camera.lookAt(0, modelSize.y * 0.5, 0);
-    }
-    camera.updateProjectionMatrix();
+    frameCamera();
   }
   new ResizeObserver(resize).observe(host);
   addEventListener('resize', resize);
@@ -156,6 +161,7 @@ function start() {
       pivot.rotation.y += spin * dt;
     }
     tilt.rotation.x += (pitch - tilt.rotation.x) * Math.min(dt * 6, 1);
+    frameCamera();
     renderer.render(scene, camera);
   });
 }

@@ -63,10 +63,14 @@
       hero.alt = '';
       hero.setAttribute('aria-hidden', 'true');
       hero.decoding = 'async';
+      hero.addEventListener('load', placeHero);
+      const stage = document.createElement('div');
+      stage.className = 'entry-hero-stage';
+      stage.append(hero);
       const scrim = document.createElement('div');
       scrim.className = 'entry-scrim';
       scrim.setAttribute('aria-hidden', 'true');
-      entry.append(head, hero, scrim);
+      entry.append(head, stage, scrim);
     }
     entry.querySelectorAll('.collection-choice').forEach((button, i) => {
       if (button.dataset.carded) return;
@@ -87,20 +91,15 @@
   /* 히어로 차량을 제목과 첫 행 사이 정중앙에 둔다 */
   function placeHero() {
     if (!entry || entry.hidden) return;
-    const heroes = [...entry.querySelectorAll('.entry-hero3d, .entry-hero')];
-    const head = entry.querySelector('.entry-heading');
-    const first = entry.querySelector('.collection-choice');
-    if (!heroes.length || !head || !first) return;
+    const stage = entry.querySelector('.entry-hero-stage'), photo = entry.querySelector('.entry-hero');
+    const head = entry.querySelector('.entry-heading'), first = entry.querySelector('.collection-choice');
+    if (!stage || !photo || !head || !first) return;
     const base = entry.getBoundingClientRect();
-    const top = head.getBoundingClientRect().bottom - base.top;
-    const bottom = first.getBoundingClientRect().top - base.top;
-    const avail = bottom - top;
-    if (avail < 80) return;
-    const lift = Math.min(48, avail * 0.14);
-    for (const hero of heroes) {
-      hero.style.maxHeight = (avail * 0.78).toFixed(1) + 'px';
-      hero.style.top = ((top + bottom) / 2 - lift).toFixed(1) + 'px';
-    }
+    const top = head.getBoundingClientRect().bottom - base.top + 12;
+    const bottom = first.getBoundingClientRect().top - base.top - 32;
+    stage.style.top = top.toFixed(1) + 'px';
+    stage.style.height = Math.max(80, bottom - top).toFixed(1) + 'px';
+    window.CarHeroFraming.placePhoto(photo, stage, stage);
   }
   if (entry) {
     decorate(); placeHero();
