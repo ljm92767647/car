@@ -95,8 +95,8 @@
     const head = entry.querySelector('.entry-heading'), first = entry.querySelector('.collection-choice');
     if (!stage || !photo || !head || !first) return;
     const base = entry.getBoundingClientRect();
-    const top = head.getBoundingClientRect().bottom - base.top + 12;
-    const bottom = first.getBoundingClientRect().top - base.top - 32;
+    const top = head.getBoundingClientRect().bottom - base.top + 4;
+    const bottom = first.getBoundingClientRect().top - base.top - 14;
     stage.style.top = top.toFixed(1) + 'px';
     stage.style.height = Math.max(80, bottom - top).toFixed(1) + 'px';
     window.CarHeroFraming.placePhoto(photo, stage, stage);

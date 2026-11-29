@@ -219,3 +219,7 @@ dialog::backdrop{background:rgba(10,12,13,.74)}
 .entry-hero-stage .entry-hero{max-width:none;max-height:none;transform:none;visibility:hidden;filter:drop-shadow(0 12px 14px rgba(0,0,0,.4))}
 .entry-scrim{z-index:1}
 @media(max-width:760px){.entry-hero-stage{width:min(92vw,520px)}}
+
+/* Use the available home width; the fitted silhouette retains a small edge margin. */
+.entry-hero-stage{width:min(88vw,960px)}
+@media(max-width:760px){.entry-hero-stage{width:calc(100% - 20px)}}
