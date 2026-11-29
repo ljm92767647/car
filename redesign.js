@@ -66,11 +66,7 @@
       const scrim = document.createElement('div');
       scrim.className = 'entry-scrim';
       scrim.setAttribute('aria-hidden', 'true');
-      const foot = document.createElement('div');
-      foot.className = 'entry-foot';
-      foot.setAttribute('aria-hidden', 'true');
-      foot.innerHTML = `<span>COLLECTION</span><span>${cars.length} VEHICLES · ${D.parking.length} CLASSES</span>`;
-      entry.append(head, hero, scrim, foot);
+      entry.append(head, hero, scrim);
     }
     entry.querySelectorAll('.collection-choice').forEach((button, i) => {
       if (button.dataset.carded) return;

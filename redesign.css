@@ -79,9 +79,6 @@ body[data-entry-home=true] #collection-entry[data-menu]{align-content:end;gap:cl
   width:min(42vw,520px);z-index:1;pointer-events:none;filter:drop-shadow(0 40px 38px rgba(0,0,0,.75))}
 .entry-scrim{position:absolute;left:0;right:0;bottom:0;height:34vh;z-index:2;pointer-events:none;
   background:linear-gradient(to top,var(--rx-ink) 38%,rgba(26,29,32,.88) 68%,rgba(26,29,32,0) 100%)}
-.entry-foot{position:absolute;left:clamp(16px,2.4vw,38px);right:clamp(16px,2.4vw,38px);
-  bottom:clamp(10px,1.6vh,18px);display:flex;justify-content:space-between;
-  font-family:var(--rx-mono);font-size:9px;letter-spacing:.24em;color:var(--rx-faint);pointer-events:none;z-index:2}
 body[data-entry-home=true] #collection-entry .collection-choice{position:relative;z-index:3;
   display:flex;align-items:baseline;gap:clamp(12px,1.6vw,22px);padding:clamp(12px,1.8vh,18px) 2px}
 body[data-entry-home=true] #collection-entry .collection-choice::after{background:var(--rx-line)}
@@ -191,6 +188,7 @@ dialog::backdrop{background:rgba(10,12,13,.74)}
   #index-open{width:30px;height:28px}
   header nav button{font-size:9.5px;padding:5px 10px;min-height:28px}
   .entry-heading{top:clamp(26px,5vh,54px)}
+  .entry-scrim{height:30vh}
   .entry-hero{width:88vw;top:44%}
   .entry-scrim{height:34vh}
   body[data-entry-home=true] #collection-entry[data-menu]{padding-top:clamp(120px,28vh,240px)}
