@@ -5,7 +5,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
-const MODEL = 'assets/hero-911.glb?v=turbo20261129';
+const MODEL = 'assets/hero-911.glb?v=turbo20261129units';
 const BODY_COLOR = 0xb9bec6;        /* 내 911 터보 S의 실버 */
 const IDLE_SPEED = 0.16;            /* rad/s, 기본 자동 회전 */
 const MAX_SPEED = 3.4;
