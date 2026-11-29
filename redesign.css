@@ -223,3 +223,9 @@ dialog::backdrop{background:rgba(10,12,13,.74)}
 /* Use the available home width; the fitted silhouette retains a small edge margin. */
 .entry-hero-stage{width:min(88vw,960px)}
 @media(max-width:760px){.entry-hero-stage{width:calc(100% - 20px)}}
+
+/* Desktop only: retain the mobile hero and all rotation/drag settings. */
+@media(min-width:761px){
+  .entry-hero-stage .entry-hero3d canvas,
+  .entry-hero-stage .entry-hero{scale:.85;transform-origin:center center}
+}
