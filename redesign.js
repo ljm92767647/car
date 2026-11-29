@@ -1,76 +1,171 @@
-/* 메뉴(줄 세개) 안에 계급표·분류별 개수·Just by Design을 모아 보여준다.
-   기존 컨트롤과 자유 보기(roam) 동작에는 손대지 않는다. */
+/* 2026 showroom refresh — 항상 열린 바(LIST/ROAM), 오른쪽 끝 줄세개 → INDEX 팝업, 카드형 시작 화면.
+   레이아웃·카메라·자유(ROAM) 동작은 건드리지 않는다. */
 (() => {
   'use strict';
+  const $ = s => document.querySelector(s), body = document.body, D = window.COLLECTION;
   const header = document.querySelector('body > header');
-  const D = window.COLLECTION;
   if (!header || !D) return;
-  const el = (tag, cls, text) => {
-    const n = document.createElement(tag);
-    if (cls) n.className = cls;
-    if (text != null) n.textContent = text;
-    return n;
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const pad = n => String(n).padStart(2, '0');
+
+  /* ---- 바는 항상 열려 있고 기본 햄버거는 쓰지 않는다 ---- */
+  const keepOpen = () => {
+    if (body.dataset.menuOpen !== 'true') {
+      body.dataset.menuOpen = 'true';
+      header.inert = false;
+      header.setAttribute('aria-hidden', 'false');
+    }
   };
+  keepOpen();
+  new MutationObserver(keepOpen).observe(body, {attributes: true, attributeFilter: ['data-menu-open']});
+
+  /* ---- LIST / ROAM ---- */
+  const label = (sel, text) => { const b = $(sel); if (b) b.textContent = text; };
+  label('[data-presentation-button="list"]', 'LIST');
+  label('[data-presentation-button="free"]', 'ROAM');
+
+  /* ---- 시작 화면 상태 플래그 ---- */
+  const entry = $('#collection-entry');
+  const syncHome = () => { body.dataset.entryHome = String(!!entry && !entry.hidden); };
+  if (entry) { syncHome(); new MutationObserver(syncHome).observe(entry, {attributes: true, attributeFilter: ['hidden']}); }
+
+  /* ---- 데이터 ---- */
   const cars = Object.values(D.cars);
-  const label = name => name === '메르세데스 벤츠' ? '벤츠(마이바흐)' : name;
-  const key = s => s.replace(/[\s()]/g, '').toLowerCase();
-
-  /* 브랜드별 보유 수 */
-  const byBrand = new Map();
-  cars.forEach(c => byBrand.set(c.brand, (byBrand.get(c.brand) || 0) + 1));
-  /* 주차장 분류별 보유 수 */
-  const byClass = D.parking.map(g => [g.label.replace(/\s*\(old money style\)/, ''), g.cars.length]);
-
-  const panel = el('div', 'rx-panel');
-
-  /* 1) 차량계급도 — 계급별 브랜드와 내 보유 수 */
-  const rank = el('section', 'rx-rank');
-  rank.append(el('h2', null, '차량계급도 · 계급별 보유'));
-  D.hierarchy.forEach(t => {
-    const brands = t.brands.replace(/[()]/g, '').split('/').map(b => b.trim()).filter(Boolean);
-    let n = 0;
-    byBrand.forEach((count, brand) => {
-      const k = key(brand);
-      if (brands.some(b => key(b) === k || k.includes(key(b)) || key(b).includes(k))) n += count;
-    });
-    const row = el('div', 'rx-tier');
-    row.append(el('span', 't', t.tier), el('span', 'b', t.brands));
-    const num = el('span', 'n', n + '대');
-    if (!n) num.classList.add('zero');
-    row.append(num);
-    rank.append(row);
-  });
-
-  /* 2) 분류별로 펼쳐 보는 개수 */
-  const counts = el('section', 'rx-counts');
-  counts.append(el('h2', null, '분류별 보유 수'));
-  const fold = (title, entries, open) => {
-    const d = el('details', 'rx-fold');
-    if (open) d.open = true;
-    const s = el('summary');
-    s.append(el('span', null, title), el('span', 'c', entries.length + ' / ' + entries.reduce((a, b) => a + b[1], 0) + '대'));
-    const ul = el('ul');
-    entries.forEach(([name, n]) => {
-      const li = el('li');
-      li.append(el('em', null, label(name)), el('b', null, n));
-      ul.append(li);
-    });
-    d.append(s, ul);
-    return d;
+  const brandCounts = () => {
+    const m = new Map();
+    cars.forEach(c => m.set(c.brand, (m.get(c.brand) || 0) + 1));
+    return m;
   };
-  counts.append(
-    fold('주차장 분류별', byClass, true),
-    fold('브랜드별', [...byBrand.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ko')), false)
-  );
+  const classCounts = () => D.parking.map(g => [g.label.replace(/\s*\(old money style\)/, ''), g.cars.length]);
+  const key = s => s.replace(/[\s()]/g, '').toLowerCase();
+  const matches = (brand, name) => {
+    const a = key(brand), b = key(name);
+    return a === b || a.includes(b) || b.includes(a);
+  };
 
-  /* 3) Just by Design 토글을 패널 머리에 둔다 (표시 조건은 기존 로직 유지) */
-  const classic = document.getElementById('classic-control');
-  const headRow = el('div', 'rx-panel-head');
-  if (classic) headRow.append(classic);
-  panel.prepend(headRow);
+  /* ---- 시작 화면: 01 / 02 행 + 히어로 ---- */
+  const ROWS = {
+    'By Category': {ko: '주차장 배치', note: () => D.parking.length + ' CLASSES'},
+    'By Brand':    {ko: '차량 브랜드', note: () => brandCounts().size + ' BRANDS'}
+  };
+  function decorate() {
+    if (!entry) return;
+    if (!entry.querySelector('.entry-heading')) {
+      const head = document.createElement('div');
+      head.className = 'entry-heading';
+      head.setAttribute('aria-hidden', 'true');
+      head.innerHTML = '<i>A PRIVATE GARAGE</i><span>Car</span><em>Collection</em>';
+      const hero = document.createElement('img');
+      hero.className = 'entry-hero';
+      hero.src = 'assets/car-8.png';
+      hero.alt = '';
+      hero.setAttribute('aria-hidden', 'true');
+      hero.decoding = 'async';
+      const scrim = document.createElement('div');
+      scrim.className = 'entry-scrim';
+      scrim.setAttribute('aria-hidden', 'true');
+      const foot = document.createElement('div');
+      foot.className = 'entry-foot';
+      foot.setAttribute('aria-hidden', 'true');
+      foot.innerHTML = `<span>COLLECTION</span><span>${cars.length} VEHICLES · ${D.parking.length} CLASSES</span>`;
+      entry.append(head, hero, scrim, foot);
+    }
+    entry.querySelectorAll('.collection-choice').forEach((button, i) => {
+      if (button.dataset.carded) return;
+      const title = button.querySelector('.collection-choice-title');
+      const meta = ROWS[title?.textContent.trim()];
+      if (!meta) return;
+      button.dataset.carded = 'true';
+      const no = document.createElement('span');
+      no.className = 'entry-card-no';
+      no.textContent = pad(i + 1);
+      const foot = document.createElement('span');
+      foot.className = 'entry-card-meta';
+      foot.innerHTML = `<span>${meta.ko}</span><b>${meta.note()} →</b>`;
+      button.prepend(no);
+      button.append(foot);
+    });
+  }
+  if (entry) { decorate(); new MutationObserver(decorate).observe(entry, {childList: true}); }
 
-  panel.append(rank, counts);
-  /* 패널은 본문 레이아웃을 밀지 않도록 바 아래에 떠 있는 오버레이로 둔다.
-     (목록·자유 보기의 뷰포트 크기, 카메라, 시작 화면을 그대로 두기 위함) */
-  document.body.append(panel);
+  /* ---- 오른쪽 끝 줄세개 버튼 ---- */
+  const openButton = document.createElement('button');
+  openButton.id = 'index-open';
+  openButton.type = 'button';
+  openButton.setAttribute('aria-haspopup', 'dialog');
+  openButton.setAttribute('aria-label', '차량계급도와 컬렉션 통계');
+  openButton.innerHTML = '<span class="ix-dots" aria-hidden="true"><i></i><i></i><i></i></span>';
+  header.append(openButton);
+
+  const dialog = document.createElement('dialog');
+  dialog.id = 'index-dialog';
+  dialog.setAttribute('aria-labelledby', 'index-title');
+  document.body.append(dialog);
+
+  function tierRows(counts) {
+    return D.hierarchy.map((t, i) => {
+      const names = t.brands.replace(/[()]/g, '').split('/').map(s => s.trim()).filter(Boolean);
+      let total = 0;
+      counts.forEach((n, brand) => { if (names.some(x => matches(brand, x))) total += n; });
+      const parts = names.map(name => {
+        let owned = 0;
+        counts.forEach((n, brand) => { if (matches(brand, name)) owned += n; });
+        return owned ? `<b>${esc(name)}<sup>${owned}</sup></b>` : `<i>${esc(name)}</i>`;
+      });
+      return `<div class="ix-tier"><span class="n">${pad(i + 1)}</span><span class="t">${esc(t.tier)}</span>` +
+             `<p>${parts.join('<s>/</s>')}</p>` +
+             (total ? `<em>${pad(total)}</em>` : '<em class="z">—</em>') + '</div>';
+    }).join('');
+  }
+  function bars(entries) {
+    const max = Math.max(...entries.map(([, n]) => n), 1);
+    return entries.map(([lab, n]) =>
+      `<div class="ix-bar"><span>${esc(lab)}</span><u style="--w:${Math.round(n / max * 100)}%"></u><b>${pad(n)}</b></div>`
+    ).join('');
+  }
+  const fold = (title, count, entries, open) =>
+    `<details${open ? ' open' : ''}><summary><span>${title} · ${pad(count)}</span>` +
+    `<span class="ix-sum-right">COUNT<span class="ix-sign">+</span></span></summary>` +
+    `<div class="ix-bars">${bars(entries)}</div></details>`;
+
+  function build() {
+    const counts = brandCounts();
+    const brandEntries = [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ko'));
+    const classEntries = classCounts().sort((a, b) => b[1] - a[1]);
+    dialog.innerHTML =
+      `<button type="button" class="ix-close" aria-label="닫기">✕</button><div class="ix-wrap">
+        <div class="ix-head">
+          <div><div class="ix-eyebrow">VEHICLE HIERARCHY × COLLECTION NUMBERS</div>
+            <h2 id="index-title">Index <em>&amp; Numbers</em></h2></div>
+          <div class="ix-stats">
+            <div><b>${cars.length}</b><span>VEHICLES</span></div>
+            <div><b>${counts.size}</b><span>BRANDS</span></div>
+            <div><b>${D.parking.length}</b><span>CLASSES</span></div>
+            <div><b>${pad(D.hierarchy.length)}</b><span>TIERS</span></div>
+          </div>
+        </div>
+        <div class="ix-tools"></div>
+        <div class="ix-col"><h3>차량계급도<small>TIER 01 — ${D.hierarchy.length}</small></h3>${tierRows(counts)}</div>
+        <div class="ix-folds">
+          ${fold('주차장 분류별', classEntries.length, classEntries, true)}
+          ${fold('브랜드별', brandEntries.length, brandEntries, false)}
+        </div>
+        <p class="ix-note">보유 브랜드는 굵게 · 위첨자 = 보유 대수</p>
+      </div>`;
+    /* Just by Design 토글을 팝업 안으로 (표시 조건은 기존 로직 그대로) */
+    const classic = document.getElementById('classic-control');
+    if (classic) dialog.querySelector('.ix-tools').append(classic);
+    dialog.querySelector('.ix-close').onclick = () => dialog.close();
+  }
+  openButton.onclick = () => { build(); dialog.showModal(); };
+  dialog.addEventListener('click', e => {
+    if (e.target !== dialog) return;
+    const r = dialog.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog.close();
+  });
+  /* 팝업을 닫을 때 토글을 원래 자리(헤더)로 돌려 app.js의 hidden 제어를 유지한다 */
+  dialog.addEventListener('close', () => {
+    const classic = document.getElementById('classic-control');
+    if (classic && classic.parentElement !== header) header.append(classic);
+  });
 })();
