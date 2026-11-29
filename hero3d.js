@@ -59,7 +59,7 @@ function start() {
   shadow.rotation.x = -Math.PI / 2;
   tilt.add(shadow);
 
-  let radius = 6, ready = false;
+  let radius = 6, ready = false, modelSize = null;
   const draco = new DRACOLoader().setDecoderPath('vendor/three/libs/draco/gltf/');
   const loader = new GLTFLoader().setDRACOLoader(draco);
   loader.load(MODEL, gltf => {
@@ -78,6 +78,7 @@ function start() {
     });
     const box = new THREE.Box3().setFromObject(car);
     const size = box.getSize(new THREE.Vector3());
+    modelSize = size;
     const center = box.getCenter(new THREE.Vector3());
     car.position.sub(center);
     car.position.y += size.y / 2;
@@ -132,6 +133,12 @@ function start() {
     if (!r.width || !r.height) return;
     renderer.setSize(r.width, r.height, false);
     camera.aspect = r.width / r.height;
+    if (modelSize) {
+      // Preserve the desktop framing; reserve side clearance on narrow hero canvases.
+      const sideClearance = Math.max(1, 2.1 / camera.aspect);
+      camera.position.set(0, modelSize.y * 0.82, radius * sideClearance);
+      camera.lookAt(0, modelSize.y * 0.5, 0);
+    }
     camera.updateProjectionMatrix();
   }
   new ResizeObserver(resize).observe(host);
