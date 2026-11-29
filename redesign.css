@@ -76,7 +76,7 @@ body[data-entry-home=true] #collection-entry[data-menu]{align-content:end;gap:cl
   text-transform:uppercase;letter-spacing:.02em;line-height:.9;font-size:clamp(40px,7.2vw,112px)}
 .entry-heading em{color:var(--rx-amber)}
 .entry-hero{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);
-  width:min(42vw,520px);z-index:1;pointer-events:none;filter:drop-shadow(0 40px 38px rgba(0,0,0,.75))}
+  width:auto;height:auto;max-width:min(42vw,520px);z-index:1;pointer-events:none;filter:drop-shadow(0 40px 38px rgba(0,0,0,.75))}
 .entry-scrim{position:absolute;left:0;right:0;bottom:0;height:34vh;z-index:2;pointer-events:none;
   background:linear-gradient(to top,var(--rx-ink) 38%,rgba(26,29,32,.88) 68%,rgba(26,29,32,0) 100%)}
 body[data-entry-home=true] #collection-entry .collection-choice{position:relative;z-index:3;
@@ -189,7 +189,7 @@ dialog::backdrop{background:rgba(10,12,13,.74)}
   header nav button{font-size:9.5px;padding:5px 10px;min-height:28px}
   .entry-heading{top:clamp(26px,5vh,54px)}
   .entry-scrim{height:30vh}
-  .entry-hero{width:88vw;top:44%}
+  .entry-hero{max-width:88vw;top:44%}
   .entry-scrim{height:34vh}
   body[data-entry-home=true] #collection-entry[data-menu]{padding-top:clamp(120px,28vh,240px)}
   .entry-card-meta span{display:none}

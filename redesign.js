@@ -94,7 +94,9 @@
     const base = entry.getBoundingClientRect();
     const top = head.getBoundingClientRect().bottom - base.top;
     const bottom = first.getBoundingClientRect().top - base.top;
-    if (bottom - top < 80) return;
+    const avail = bottom - top;
+    if (avail < 80) return;
+    hero.style.maxHeight = (avail * 0.78).toFixed(1) + 'px';
     hero.style.top = ((top + bottom) / 2).toFixed(1) + 'px';
   }
   if (entry) {
