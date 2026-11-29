@@ -87,7 +87,7 @@
   /* 히어로 차량을 제목과 첫 행 사이 정중앙에 둔다 */
   function placeHero() {
     if (!entry || entry.hidden) return;
-    const hero = entry.querySelector('.entry-hero');
+    const hero = entry.querySelector('.entry-hero3d') || entry.querySelector('.entry-hero');
     const head = entry.querySelector('.entry-heading');
     const first = entry.querySelector('.collection-choice');
     if (!hero || !head || !first) return;

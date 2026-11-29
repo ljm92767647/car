@@ -200,3 +200,11 @@ dialog::backdrop{background:rgba(10,12,13,.74)}
   #index-dialog .ix-tier p{flex:1 0 100%;order:3}
   #index-dialog .ix-bar span{width:52%}
 }
+
+/* ---------- 시작 화면 3D 히어로 ---------- */
+.entry-hero3d{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);z-index:1;
+  width:min(52vw,660px);aspect-ratio:1.5;opacity:0;transition:opacity .5s ease;touch-action:none;cursor:grab}
+.entry-hero3d[data-ready]{opacity:1}
+.entry-hero3d:active{cursor:grabbing}
+.entry-hero3d canvas{display:block;width:100%!important;height:100%!important}
+@media(max-width:760px){.entry-hero3d{width:min(92vw,520px)}}
