@@ -88,7 +88,26 @@
       button.append(foot);
     });
   }
-  if (entry) { decorate(); new MutationObserver(decorate).observe(entry, {childList: true}); }
+  /* 히어로 차량을 제목과 첫 행 사이 정중앙에 둔다 */
+  function placeHero() {
+    if (!entry || entry.hidden) return;
+    const hero = entry.querySelector('.entry-hero');
+    const head = entry.querySelector('.entry-heading');
+    const first = entry.querySelector('.collection-choice');
+    if (!hero || !head || !first) return;
+    const base = entry.getBoundingClientRect();
+    const top = head.getBoundingClientRect().bottom - base.top;
+    const bottom = first.getBoundingClientRect().top - base.top;
+    if (bottom - top < 80) return;
+    hero.style.top = ((top + bottom) / 2).toFixed(1) + 'px';
+  }
+  if (entry) {
+    decorate(); placeHero();
+    new MutationObserver(() => { decorate(); placeHero(); }).observe(entry, {childList: true, attributes: true, attributeFilter: ['hidden']});
+    new ResizeObserver(placeHero).observe(entry);
+    addEventListener('resize', placeHero);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeHero);
+  }
 
   /* ---- 오른쪽 끝 줄세개 버튼 ---- */
   const openButton = document.createElement('button');
