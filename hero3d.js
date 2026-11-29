@@ -88,7 +88,7 @@ function start() {
     shadow.position.y = 0.003;
     camera.position.set(0, size.y * 0.82, radius);
     camera.lookAt(0, size.y * 0.5, 0);
-    pivot.rotation.y = -0.65;
+    pivot.rotation.y = -0.82;
     const credit = document.createElement('a');
     credit.className = 'entry-credit';
     credit.href = 'https://sketchfab.com/3d-models/free-porsche-911-carrera-4s-d01b254483794de3819786d93e0e1ebf';

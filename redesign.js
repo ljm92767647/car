@@ -59,7 +59,7 @@
       head.innerHTML = '<i>A PRIVATE GARAGE</i><span>Car</span><em>Collection</em>';
       const hero = document.createElement('img');
       hero.className = 'entry-hero';
-      hero.src = 'assets/car-8.png';
+      hero.src = 'assets/detail/car-1.webp';
       hero.alt = '';
       hero.setAttribute('aria-hidden', 'true');
       hero.decoding = 'async';
@@ -87,17 +87,20 @@
   /* 히어로 차량을 제목과 첫 행 사이 정중앙에 둔다 */
   function placeHero() {
     if (!entry || entry.hidden) return;
-    const hero = entry.querySelector('.entry-hero3d') || entry.querySelector('.entry-hero');
+    const heroes = [...entry.querySelectorAll('.entry-hero3d, .entry-hero')];
     const head = entry.querySelector('.entry-heading');
     const first = entry.querySelector('.collection-choice');
-    if (!hero || !head || !first) return;
+    if (!heroes.length || !head || !first) return;
     const base = entry.getBoundingClientRect();
     const top = head.getBoundingClientRect().bottom - base.top;
     const bottom = first.getBoundingClientRect().top - base.top;
     const avail = bottom - top;
     if (avail < 80) return;
-    hero.style.maxHeight = (avail * 0.78).toFixed(1) + 'px';
-    hero.style.top = ((top + bottom) / 2).toFixed(1) + 'px';
+    const lift = Math.min(48, avail * 0.14);
+    for (const hero of heroes) {
+      hero.style.maxHeight = (avail * 0.78).toFixed(1) + 'px';
+      hero.style.top = ((top + bottom) / 2 - lift).toFixed(1) + 'px';
+    }
   }
   if (entry) {
     decorate(); placeHero();
