@@ -5,7 +5,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
-const MODEL = 'assets/hero-car.glb?v=1';
+const MODEL = 'assets/hero-911.glb?v=1';
 const BODY_COLOR = 0xb9bec6;        /* 내 911 터보 S의 실버 */
 const IDLE_SPEED = 0.16;            /* rad/s, 기본 자동 회전 */
 const MAX_SPEED = 3.4;
@@ -69,7 +69,7 @@ function start() {
       const mats = Array.isArray(o.material) ? o.material : [o.material];
       mats.forEach(m => {
         const name = (m.name || '').toLowerCase();
-        if (name.includes('body') || name.includes('paint') || name.includes('carpaint')) {
+        if (name === 'paint' || name.includes('body') || name.includes('carpaint')) {
           m.color = new THREE.Color(BODY_COLOR);
           m.metalness = 1; m.roughness = 0.22;
           if ('clearcoat' in m) { m.clearcoat = 1; m.clearcoatRoughness = 0.04; }
@@ -83,12 +83,18 @@ function start() {
     car.position.y += size.y / 2;
     pivot.add(car);
     const span = Math.max(size.x, size.z);
-    radius = span * 1.32;
+    radius = span * 1.06;
     shadow.scale.setScalar(span * 1.25);
     shadow.position.y = 0.003;
-    camera.position.set(0, size.y * 0.95, radius);
+    camera.position.set(0, size.y * 0.82, radius);
     camera.lookAt(0, size.y * 0.5, 0);
     pivot.rotation.y = -0.65;
+    const credit = document.createElement('a');
+    credit.className = 'entry-credit';
+    credit.href = 'https://sketchfab.com/3d-models/free-porsche-911-carrera-4s-d01b254483794de3819786d93e0e1ebf';
+    credit.target = '_blank'; credit.rel = 'noopener';
+    credit.textContent = '3D "(FREE) Porsche 911 Carrera 4S" by Karol Miklas · CC BY-SA 4.0';
+    entry.append(credit);
     host.dataset.ready = '1';
     img.style.visibility = 'hidden';
     ready = true;
