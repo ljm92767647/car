@@ -13,12 +13,7 @@
   --rx-display:'Anton','DM Sans',sans-serif;
 }
 :root,body{color:var(--rx-paper)}
-body{background-color:var(--rx-ink);
-  background-image:
-    radial-gradient(120% 68% at 50% -8%,rgba(255,255,255,.06),rgba(255,255,255,0) 62%),
-    linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),
-    linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
-  background-size:auto,64px 64px,64px 64px;background-attachment:fixed}
+body{background-color:var(--rx-ink);background-image:none}
 
 /* ---------- 항상 열린 바 ---------- */
 #header-toggle{display:none!important}
@@ -30,12 +25,17 @@ body > header{position:relative;z-index:10;display:flex;align-items:center;gap:1
 body > header h1{order:1;font-family:var(--rx-display);font-weight:400;text-transform:uppercase;
   letter-spacing:.035em;font-size:clamp(15px,1.4vw,19px);line-height:22px;color:var(--rx-paper)!important;white-space:nowrap}
 body > header h1 #count{font-family:var(--rx-mono);font-size:10px;letter-spacing:.18em;color:var(--rx-amber);opacity:1;margin-left:7px;line-height:1}
-body > header .collection-controls{order:2;flex:1 1 auto;display:flex;align-items:center;gap:8px}
-header .collection-controls nav{order:1;display:flex;gap:7px}
-header .collection-controls .view-switch{order:2;margin-left:auto}
+body > header .collection-controls{order:3;display:flex;align-items:center;gap:8px}
+header .collection-controls nav{display:flex;gap:7px}
+body > header .view-switch{order:8;margin-left:auto}
 body > header .header-actions{display:none!important}
-body > header #classic-control{display:none}
-body > header button{color:var(--rx-paper)!important;opacity:1!important}
+body > header #classic-control{order:2;display:block}
+body > header #classic-control[hidden]{display:none!important}
+body > header #classic-control button{min-height:30px;padding:6px 12px;border:1px solid var(--rx-line);
+  border-radius:2px;background:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;
+  font-family:var(--rx-mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--rx-dim)!important}
+body > header #classic-control button[data-state="1"]{color:var(--rx-amber)!important;border-color:rgba(224,160,64,.55)}
+body[data-presentation=list] header .collection-controls nav{display:none}body > header button{color:var(--rx-paper)!important;opacity:1!important}
 
 /* 분류 탭 */
 header nav button{min-height:30px;padding:6px 12px;border:1px solid var(--rx-line);border-radius:2px;
@@ -63,20 +63,20 @@ header .view-switch button[aria-pressed=true]{color:var(--rx-ink)!important;back
 
 /* ---------- 시작 화면 ---------- */
 #collection-entry{background:transparent}
-body[data-entry-home=true] #collection-entry[data-menu]{align-content:end;
+body[data-entry-home=true] #collection-entry[data-menu]{align-content:end;gap:clamp(24px,5vh,56px)!important;
   padding-bottom:clamp(26px,5vh,54px);padding-top:clamp(150px,34vh,330px)}
 #collection-entry[data-menu]::after{content:none!important}
 #collection-entry::before{display:none}
-.entry-heading{position:absolute;left:0;right:0;top:clamp(58px,13vh,128px);text-align:center;
+.entry-heading{position:absolute;left:0;right:0;top:clamp(30px,6.4vh,70px);text-align:center;
   pointer-events:none;z-index:2}
-.entry-heading i{display:block;font-family:var(--rx-mono);font-style:normal;font-size:10px;
+.entry-heading i{display:none;font-family:var(--rx-mono);font-style:normal;font-size:10px;
   letter-spacing:.42em;color:var(--rx-dim);margin-bottom:clamp(10px,1.6vh,18px)}
 .entry-heading span,.entry-heading em{display:block;font-family:var(--rx-display);font-style:normal;
   text-transform:uppercase;letter-spacing:.02em;line-height:.9;font-size:clamp(40px,7.2vw,112px)}
 .entry-heading em{color:var(--rx-amber)}
-.entry-hero{position:absolute;left:50%;top:clamp(250px,53%,56%);transform:translate(-50%,-50%);
-  width:min(52vw,640px);z-index:1;pointer-events:none;filter:drop-shadow(0 40px 38px rgba(0,0,0,.75))}
-.entry-scrim{position:absolute;left:0;right:0;bottom:0;height:52vh;z-index:2;pointer-events:none;
+.entry-hero{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);
+  width:min(42vw,520px);z-index:1;pointer-events:none;filter:drop-shadow(0 40px 38px rgba(0,0,0,.75))}
+.entry-scrim{position:absolute;left:0;right:0;bottom:0;height:34vh;z-index:2;pointer-events:none;
   background:linear-gradient(to top,var(--rx-ink) 38%,rgba(14,15,17,.88) 68%,rgba(14,15,17,0) 100%)}
 .entry-foot{position:absolute;left:clamp(16px,2.4vw,38px);right:clamp(16px,2.4vw,38px);
   bottom:clamp(10px,1.6vh,18px);display:flex;justify-content:space-between;
@@ -134,8 +134,7 @@ body[data-entry-home=true] #collection-entry .collection-choice:hover .collectio
 #index-dialog .ix-close{position:absolute;right:12px;top:10px;width:32px;height:32px;border-radius:50%;
   color:var(--rx-dim);font-size:14px;background:none}
 #index-dialog .ix-close:hover{background:rgba(255,255,255,.07);color:var(--rx-paper)}
-#index-dialog .ix-tools{display:flex;gap:8px;margin-top:14px}
-#index-dialog .ix-tools #classic-control{display:block}
+#index-dialog .ix-tools{display:none}
 #index-dialog .ix-tools button{min-height:30px;padding:7px 13px;border:1px solid var(--rx-line);border-radius:2px;
   background:none;box-shadow:none;backdrop-filter:none;font-family:var(--rx-mono);font-size:10px;
   letter-spacing:.16em;text-transform:uppercase;color:var(--rx-dim)}
@@ -178,15 +177,21 @@ dialog::backdrop{background:rgba(6,7,8,.72)}
   body > header{flex-wrap:wrap;gap:7px 9px;padding:6.5px 14px;min-height:0}
   body[data-menu-open] > header{padding-left:14px}
   body > header h1{font-size:15px}
-  body > header .collection-controls{order:3;width:100%;flex:1 0 100%}
-  body > header #index-open{order:2;margin-left:auto}
+  body > header .view-switch{order:3;margin-left:auto}
+  body > header #index-open{order:4}
+  body > header::before{content:'';order:5;flex:0 0 100%;height:0;margin:-3px 0 0}
+  body > header #classic-control{order:9;flex:0 0 auto}
+  body > header .collection-controls{order:10;flex:0 1 auto;width:auto;min-width:0}
+  body[data-presentation=list] header .collection-controls{display:none}
+  body[data-presentation=list] header #classic-control{order:2}
+  body[data-presentation=list] > header::before{display:none}
   header .view-switch{width:112px;height:28px}
   header .view-switch button{font-size:9px;letter-spacing:.16em}
   #index-open{width:30px;height:28px}
   header nav button{font-size:9.5px;padding:5px 10px;min-height:28px}
-  .entry-heading{top:clamp(44px,9vh,80px)}
-  .entry-hero{width:104vw;top:46%}
-  .entry-scrim{height:46vh}
+  .entry-heading{top:clamp(26px,5vh,54px)}
+  .entry-hero{width:88vw;top:44%}
+  .entry-scrim{height:34vh}
   body[data-entry-home=true] #collection-entry[data-menu]{padding-top:clamp(120px,28vh,240px)}
   .entry-card-meta span{display:none}
   #index-dialog .ix-head{flex-direction:column;align-items:flex-start;gap:14px}

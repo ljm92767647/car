@@ -23,6 +23,8 @@
   const label = (sel, text) => { const b = $(sel); if (b) b.textContent = text; };
   label('[data-presentation-button="list"]', 'LIST');
   label('[data-presentation-button="free"]', 'ROAM');
+  label('[data-mode="parking"]', 'By Parking lot');
+  label('[data-mode="brand"]', 'By Brand');
 
   /* ---- 시작 화면 상태 플래그 ---- */
   const entry = $('#collection-entry');
@@ -144,7 +146,6 @@
             <div><b>${pad(D.hierarchy.length)}</b><span>TIERS</span></div>
           </div>
         </div>
-        <div class="ix-tools"></div>
         <div class="ix-col"><h3>차량계급도<small>TIER 01 — ${D.hierarchy.length}</small></h3>${tierRows(counts)}</div>
         <div class="ix-folds">
           ${fold('주차장 분류별', classEntries.length, classEntries, true)}
@@ -152,9 +153,6 @@
         </div>
         <p class="ix-note">보유 브랜드는 굵게 · 위첨자 = 보유 대수</p>
       </div>`;
-    /* Just by Design 토글을 팝업 안으로 (표시 조건은 기존 로직 그대로) */
-    const classic = document.getElementById('classic-control');
-    if (classic) dialog.querySelector('.ix-tools').append(classic);
     dialog.querySelector('.ix-close').onclick = () => dialog.close();
   }
   openButton.onclick = () => { build(); dialog.showModal(); };
@@ -163,9 +161,11 @@
     const r = dialog.getBoundingClientRect();
     if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog.close();
   });
-  /* 팝업을 닫을 때 토글을 원래 자리(헤더)로 돌려 app.js의 hidden 제어를 유지한다 */
-  dialog.addEventListener('close', () => {
-    const classic = document.getElementById('classic-control');
-    if (classic && classic.parentElement !== header) header.append(classic);
-  });
+  /* LIST/ROAM 스위치를 헤더 직계로 올려 바 정렬을 단순하게 만든다 */
+  const vs = header.querySelector('.view-switch');
+  if (vs && vs.parentElement !== header) header.append(vs);
+
+  /* Just by Design 토글은 상단바 왼쪽(제목 옆)에 둔다 — 표시 조건은 app.js가 그대로 제어 */
+  const classic = document.getElementById('classic-control');
+  if (classic && classic.parentElement !== header) header.insertBefore(classic, header.children[1] || null);
 })();
