@@ -57,13 +57,11 @@
       head.className = 'entry-heading';
       head.setAttribute('aria-hidden', 'true');
       head.innerHTML = '<i>A PRIVATE GARAGE</i><span>Car</span><em>Collection</em>';
-      const hero = document.createElement('img');
-      hero.className = 'entry-hero';
-      hero.src = 'assets/detail/car-1.webp';
-      hero.alt = '';
+      /* 3D가 준비되기 전에는 사진 대신 LOADING... 글자만 같은 자리에 둔다 */
+      const hero = document.createElement('div');
+      hero.className = 'entry-hero entry-hero-loading';
       hero.setAttribute('aria-hidden', 'true');
-      hero.decoding = 'async';
-      hero.addEventListener('load', placeHero);
+      hero.textContent = 'LOADING...';
       const stage = document.createElement('div');
       stage.className = 'entry-hero-stage';
       stage.append(hero);
@@ -99,7 +97,7 @@
     const bottom = first.getBoundingClientRect().top - base.top - 14;
     stage.style.top = top.toFixed(1) + 'px';
     stage.style.height = Math.max(80, bottom - top).toFixed(1) + 'px';
-    window.CarHeroFraming.placePhoto(photo, stage, stage);
+    if (photo.tagName === 'IMG') window.CarHeroFraming.placePhoto(photo, stage, stage);
   }
   if (entry) {
     decorate(); placeHero();

@@ -25,7 +25,7 @@ function start() {
   let renderer;
   try {
     renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-  } catch (e) { host.remove(); return; }
+  } catch (e) { host.remove(); img.style.visibility = 'hidden'; return; }
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
@@ -104,7 +104,7 @@ function start() {
     renderer.render(scene, camera);
     host.dataset.ready = '1';
     img.style.visibility = 'hidden';
-  }, undefined, () => { host.remove(); });
+  }, undefined, () => { host.remove(); img.style.visibility = 'hidden'; });
 
   /* ---- 조작 ---- */
   let spin = IDLE_SPEED, idleDir = 1, pitch = 0.08, dragging = false, lastX = 0, lastY = 0, lastT = 0, vel = 0;

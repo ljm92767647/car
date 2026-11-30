@@ -229,3 +229,14 @@ dialog::backdrop{background:rgba(10,12,13,.74)}
   .entry-hero-stage .entry-hero3d canvas,
   .entry-hero-stage .entry-hero{scale:.85;transform-origin:center center}
 }
+
+/* ---------- 3D 로딩 중 표시: 사진 대신 같은 자리에 글자만 ---------- */
+.entry-hero-stage .entry-hero-loading{position:absolute;inset:0;
+  display:flex;align-items:center;justify-content:center;text-align:center;
+  visibility:visible;width:auto;height:auto;scale:1;filter:none;
+  font-family:var(--rx-mono);font-size:clamp(10px,1.05vw,13px);font-weight:400;
+  letter-spacing:.42em;text-indent:.42em;color:rgba(236,234,230,.42);
+  pointer-events:none;user-select:none}
+@media(max-width:760px){
+  .entry-hero-stage .entry-hero-loading{font-size:10px;letter-spacing:.34em;text-indent:.34em}
+}
