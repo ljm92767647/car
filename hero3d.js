@@ -6,7 +6,7 @@ import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 const MODEL = 'assets/hero-911.glb?v=turbo20261129units';
-const BODY_COLOR = 0x687382;        /* 내 911 터보 S의 실버 */
+const BODY_COLOR = 0x8c8c8c;        /* 내 911 터보 S의 실버 */
 const IDLE_SPEED = 0.16;            /* rad/s, 기본 자동 회전 */
 const MAX_SPEED = 3.4;
 const PITCH_MIN = -0.18, PITCH_MAX = 0.62;
@@ -72,6 +72,8 @@ function start() {
         if (material.name !== 'PorschePorsche_911TurboS992_2021RegionA1') return material;
         const painted = material.clone();
         painted.color.set(BODY_COLOR);
+        painted.metalness = 0.92;
+        painted.roughness = 0.22;
         return painted;
       };
       o.material = Array.isArray(o.material) ? o.material.map(tintBody) : tintBody(o.material);
