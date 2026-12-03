@@ -165,7 +165,7 @@
         </div>
         <div class="ix-col"><h3>차량계급도<small>TIER 01 — ${D.hierarchy.length}</small></h3>${tierRows(counts)}</div>
         <div class="ix-folds">
-          ${fold('주차장 분류별', classEntries.length, classEntries, true)}
+          ${fold('주차장 분류별', classEntries.length, classEntries, false)}
           ${fold('브랜드별', brandEntries.length, brandEntries, false)}
         </div>
         <p class="ix-note">보유 브랜드는 굵게 · 위첨자 = 보유 대수</p>

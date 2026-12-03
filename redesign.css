@@ -240,3 +240,9 @@ dialog::backdrop{background:rgba(10,12,13,.74)}
 @media(max-width:760px){
   .entry-hero-stage .entry-hero-loading{font-size:10px;letter-spacing:.34em;text-indent:.34em}
 }
+
+/* Mobile dialog focus must not paint a ring around the close control. */
+@media(max-width:760px){#index-dialog .ix-close:focus{outline:none;box-shadow:none;-webkit-tap-highlight-color:transparent}}
+
+/* Both home classification rows share the existing category underline. */
+body[data-entry-home=true] #collection-entry[data-menu] .collection-choice::after{background:#d3d3d3}
